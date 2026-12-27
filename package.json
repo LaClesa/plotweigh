@@ -1,0 +1,41 @@
+{
+  "name": "plotweigh",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Weighbridge-side capture tool that links rubber deliveries to farmer IDs and plot polygons for EUDR-style traceability.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:schema": "psql \"$DATABASE_URL\" -f db/schema.sql",
+    "db:seed": "psql \"$DATABASE_URL\" -f db/seed.sql"
+  },
+  "dependencies": {
+    "next": "14.2.18",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "pg": "8.13.1",
+    "leaflet": "1.9.4",
+    "leaflet-draw": "1.0.4",
+    "react-leaflet": "4.2.1"
+  },
+  "devDependencies": {
+    "typescript": "5.6.3",
+    "@types/node": "20.17.6",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@types/leaflet": "1.9.14",
+    "@types/leaflet-draw": "1.0.11",
+    "@types/pg": "8.11.10",
+    "vitest": "2.1.5",
+    "eslint": "8.57.1",
+    "eslint-config-next": "14.2.18"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}

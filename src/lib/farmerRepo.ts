@@ -1,0 +1,210 @@
+import { query } from './db';
+import { parseGeoJSONPolygon, polygonToWKT, polygonAreaHectares } from './geo';
+import { PlotFarmerMismatchError } from './types';
+import type {
+  Farmer,
+  Plot,
+  FarmerWithPlots,
+  NewFarmerInput,
+  UpdateFarmerInput,
+  NewPlotInput,
+  UpdatePlotInput,
+} from './types';
+
+interface FarmerRow {
+  id: string;
+  farmer_code: string;
+  name: string;
+  phone: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+interface PlotRow {
+  id: string;
+  farmer_id: string;
+  label: string;
+  polygon_geojson: string;
+  area_hectares: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export class FarmerNotFoundError extends Error {
+  constructor(id: string) {
+    super(`Farmer ${id} not found`);
+    this.name = 'FarmerNotFoundError';
+  }
+}
+
+export class PlotNotFoundError extends Error {
+  constructor(id: string) {
+    super(`Plot ${id} not found`);
+    this.name = 'PlotNotFoundError';
+  }
+}
+
+export class DuplicateFarmerCodeError extends Error {
+  constructor(farmerCode: string) {
+    super(`Farmer code ${farmerCode} is already registered`);
+    this.name = 'DuplicateFarmerCodeError';
+  }
+}
+
+const UNIQUE_VIOLATION = '23505';
+const FOREIGN_KEY_VIOLATION = '23503';
+
+function hasPgErrorCode(err: unknown, code: string): boolean {
+  return typeof err === 'object' && err !== null && 'code' in err && (err as { code: unknown }).code === code;
+}
+
+function mapFarmerRow(row: FarmerRow): Farmer {
+  return {
+    id: row.id,
+    farmerCode: row.farmer_code,
+    name: row.name,
+    phone: row.phone,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function mapPlotRow(row: PlotRow): Plot {
+  return {
+    id: row.id,
+    farmerId: row.farmer_id,
+    label: row.label,
+    polygon: parseGeoJSONPolygon(row.polygon_geojson),
+    areaHectares: Number(row.area_hectares),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+const PLOT_SELECT = `SELECT id, farmer_id, label, ST_AsGeoJSON(polygon) AS polygon_geojson, area_hectares, created_at, updated_at FROM plots`;
+
+export async function searchFarmers(term: string, limit = 10): Promise<Farmer[]> {
+  const trimmed = term.trim();
+  if (trimmed.length === 0) return [];
+  const result = await query<FarmerRow>(
+    `SELECT id, farmer_code, name, phone, created_at, updated_at
+     FROM farmers
+     WHERE farmer_code ILIKE $1 OR name ILIKE $1
+     ORDER BY farmer_code
+     LIMIT $2`,
+    [`%${trimmed}%`, limit],
+  );
+  return result.rows.map(mapFarmerRow);
+}
+
+export async function listFarmers(): Promise<Farmer[]> {
+  const result = await query<FarmerRow>(
+    `SELECT id, farmer_code, name, phone, created_at, updated_at FROM farmers ORDER BY farmer_code`,
+  );
+  return result.rows.map(mapFarmerRow);
+}
+
+export async function getFarmerById(id: string): Promise<FarmerWithPlots | null> {
+  const farmerResult = await query<FarmerRow>(
+    `SELECT id, farmer_code, name, phone, created_at, updated_at FROM farmers WHERE id = $1`,
+    [id],
+  );
+  const farmerRow = farmerResult.rows[0];
+  if (!farmerRow) return null;
+
+  const plotsResult = await query<PlotRow>(`${PLOT_SELECT} WHERE farmer_id = $1 ORDER BY label`, [id]);
+
+  return {
+    ...mapFarmerRow(farmerRow),
+    plots: plotsResult.rows.map(mapPlotRow),
+  };
+}
+
+export async function createFarmer(input: NewFarmerInput): Promise<Farmer> {
+  try {
+    const result = await query<FarmerRow>(
+      `INSERT INTO farmers (farmer_code, name, phone)
+       VALUES ($1, $2, $3)
+       RETURNING id, farmer_code, name, phone, created_at, updated_at`,
+      [input.farmerCode, input.name, input.phone ?? null],
+    );
+    return mapFarmerRow(result.rows[0]);
+  } catch (err) {
+    if (hasPgErrorCode(err, UNIQUE_VIOLATION)) throw new DuplicateFarmerCodeError(input.farmerCode);
+    throw err;
+  }
+}
+
+export async function updateFarmer(id: string, input: UpdateFarmerInput): Promise<Farmer> {
+  // COALESCE means an explicit null in input.phone cannot clear a stored phone number,
+  // it is only distinguishable from "field not supplied" by omitting the key entirely upstream.
+  const result = await query<FarmerRow>(
+    `UPDATE farmers
+     SET name = COALESCE($2, name),
+         phone = COALESCE($3, phone),
+         updated_at = now()
+     WHERE id = $1
+     RETURNING id, farmer_code, name, phone, created_at, updated_at`,
+    [id, input.name ?? null, input.phone ?? null],
+  );
+  const row = result.rows[0];
+  if (!row) throw new FarmerNotFoundError(id);
+  return mapFarmerRow(row);
+}
+
+export async function listPlotsForFarmer(farmerId: string): Promise<Plot[]> {
+  const result = await query<PlotRow>(`${PLOT_SELECT} WHERE farmer_id = $1 ORDER BY label`, [farmerId]);
+  return result.rows.map(mapPlotRow);
+}
+
+export async function getPlotById(id: string): Promise<Plot | null> {
+  const result = await query<PlotRow>(`${PLOT_SELECT} WHERE id = $1`, [id]);
+  const row = result.rows[0];
+  return row ? mapPlotRow(row) : null;
+}
+
+export async function createPlot(input: NewPlotInput): Promise<Plot> {
+  const normalized = parseGeoJSONPolygon(input.polygon);
+  const wkt = polygonToWKT(normalized);
+  const areaHectares = polygonAreaHectares(normalized);
+
+  try {
+    const result = await query<PlotRow>(
+      `INSERT INTO plots (farmer_id, label, polygon, area_hectares)
+       VALUES ($1, $2, ST_SetSRID(ST_GeomFromText($3), 4326), $4)
+       RETURNING id, farmer_id, label, ST_AsGeoJSON(polygon) AS polygon_geojson, area_hectares, created_at, updated_at`,
+      [input.farmerId, input.label, wkt, areaHectares],
+    );
+    return mapPlotRow(result.rows[0]);
+  } catch (err) {
+    if (hasPgErrorCode(err, FOREIGN_KEY_VIOLATION)) throw new FarmerNotFoundError(input.farmerId);
+    throw err;
+  }
+}
+
+export async function updatePlot(id: string, input: UpdatePlotInput): Promise<Plot> {
+  const normalized = input.polygon ? parseGeoJSONPolygon(input.polygon) : null;
+  const wkt = normalized ? polygonToWKT(normalized) : null;
+  const areaHectares = normalized ? polygonAreaHectares(normalized) : null;
+
+  const result = await query<PlotRow>(
+    `UPDATE plots
+     SET label = COALESCE($2, label),
+         polygon = COALESCE(ST_SetSRID(ST_GeomFromText($3), 4326), polygon),
+         area_hectares = COALESCE($4, area_hectares),
+         updated_at = now()
+     WHERE id = $1
+     RETURNING id, farmer_id, label, ST_AsGeoJSON(polygon) AS polygon_geojson, area_hectares, created_at, updated_at`,
+    [id, input.label ?? null, wkt, areaHectares],
+  );
+  const row = result.rows[0];
+  if (!row) throw new PlotNotFoundError(id);
+  return mapPlotRow(row);
+}
+
+export async function assertPlotBelongsToFarmer(plotId: string, farmerId: string): Promise<Plot> {
+  const plot = await getPlotById(plotId);
+  if (!plot) throw new PlotNotFoundError(plotId);
+  if (plot.farmerId !== farmerId) throw new PlotFarmerMismatchError(plotId, farmerId);
+  return plot;
+}
