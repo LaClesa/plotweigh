@@ -5,14 +5,14 @@ interface RouteParams {
   params: Promise<{ plotId: string }>;
 }
 
+// Column names follow db/schema.sql: plots.plot_code, plots.geom, plots.area_ha
+// and farmers.farmer_code.
 interface PlotWithFarmerRow {
   id: string;
   farmer_id: string;
-  label: string;
-  polygon_geojson: string;
-  area_hectares: string | null;
-  created_at: string;
-  updated_at: string;
+  plot_code: string;
+  geojson: string;
+  area_ha: string | null;
   farmer_code: string;
   farmer_name: string;
 }
@@ -21,6 +21,7 @@ function isInvalidTextRepresentation(err: unknown): boolean {
   return typeof err === 'object' && err !== null && (err as { code?: string }).code === '22P02';
 }
 
+/** The plot, its boundary and its farmer, in the shape the plot check page reads. */
 export async function GET(_request: NextRequest, { params }: RouteParams) {
   const { plotId } = await params;
 
@@ -29,12 +30,10 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
       `SELECT
          p.id,
          p.farmer_id,
-         p.label,
-         ST_AsGeoJSON(p.polygon) AS polygon_geojson,
-         p.area_hectares,
-         p.created_at,
-         p.updated_at,
-         f.code AS farmer_code,
+         p.plot_code,
+         ST_AsGeoJSON(p.geom) AS geojson,
+         p.area_ha,
+         f.farmer_code,
          f.name AS farmer_name
        FROM plots p
        JOIN farmers f ON f.id = p.farmer_id
@@ -48,19 +47,14 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
     }
 
     return NextResponse.json({
-      plot: {
-        id: row.id,
-        farmerId: row.farmer_id,
-        label: row.label,
-        polygon: JSON.parse(row.polygon_geojson),
-        areaHectares: row.area_hectares !== null ? Number(row.area_hectares) : null,
-        createdAt: row.created_at,
-        updatedAt: row.updated_at,
-        farmer: {
-          id: row.farmer_id,
-          code: row.farmer_code,
-          name: row.farmer_name,
-        },
+      id: row.id,
+      name: row.plot_code,
+      areaHectares: row.area_ha !== null ? Number(row.area_ha) : null,
+      polygon: JSON.parse(row.geojson),
+      farmer: {
+        id: row.farmer_id,
+        code: row.farmer_code,
+        name: row.farmer_name,
       },
     });
   } catch (err) {

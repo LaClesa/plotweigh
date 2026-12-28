@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const farmers = q && q.trim().length > 0 ? await searchFarmers(q, limit) : await listFarmers();
-    return NextResponse.json({ farmers });
+    return NextResponse.json(farmers);
   } catch (err) {
     console.error('Failed to list farmers', err);
     return NextResponse.json({ error: 'Failed to list farmers' }, { status: 500 });
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const farmer = await createFarmer(body);
-    return NextResponse.json({ farmer }, { status: 201 });
+    return NextResponse.json(farmer, { status: 201 });
   } catch (err) {
     if (err instanceof DuplicateFarmerCodeError) {
       return NextResponse.json({ error: err.message }, { status: 409 });

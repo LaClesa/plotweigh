@@ -167,7 +167,7 @@ export default function PlotCheckPage() {
           farmerId,
           plotId,
           weightKg: Number(weightKg),
-          buyerName,
+          buyer: buyerName,
         }),
       });
       if (!res.ok) {

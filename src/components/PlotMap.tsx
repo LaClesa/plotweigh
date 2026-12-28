@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { Map as LeafletMap, Polygon as LeafletPolygon, Marker as LeafletMarker } from 'leaflet';
+import type { Map as LeafletMap, Polygon as LeafletPolygon, CircleMarker as LeafletMarker } from 'leaflet';
 
 interface PlotMapProps {
   polygon: GeoJSON.Polygon;
@@ -87,7 +87,15 @@ export default function PlotMap({ polygon, farmerName, plotName, className }: Pl
       }).addTo(map);
 
       const [centerLat, centerLng] = centroidOf(outerRing);
-      const marker = L.marker([centerLat, centerLng]).addTo(map);
+      // A vector marker: the default L.marker icon is an image the bundler does
+      // not ship, so it rendered as a broken image.
+      const marker = L.circleMarker([centerLat, centerLng], {
+        radius: 7,
+        color: '#FFFFFF',
+        weight: 2,
+        fillColor: '#8A3B12',
+        fillOpacity: 1,
+      }).addTo(map);
       marker.bindPopup(plotName ? `${farmerName} \u2014 ${plotName}` : farmerName);
 
       layersRef.current = { polygon: leafletPolygon, marker };
