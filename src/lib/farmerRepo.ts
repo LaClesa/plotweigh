@@ -96,14 +96,34 @@ export async function searchFarmers(term: string, limit = 10): Promise<Farmer[]>
      LIMIT $2`,
     [`%${trimmed}%`, limit],
   );
-  return result.rows.map((row) => mapFarmerRow(row));
+  return withPlots(result.rows);
 }
 
 export async function listFarmers(): Promise<Farmer[]> {
   const result = await query<FarmerRow>(
     `SELECT id, farmer_code, name, phone, village, created_at, updated_at FROM farmers ORDER BY farmer_code`,
   );
-  return result.rows.map((row) => mapFarmerRow(row));
+  return withPlots(result.rows);
+}
+
+/**
+ * Maps farmer rows with their plots loaded in one query. The weigh screen
+ * picks a plot straight from a search result, so a farmer returned without
+ * plots looks like one with none registered.
+ */
+async function withPlots(rows: FarmerRow[]): Promise<Farmer[]> {
+  if (rows.length === 0) return [];
+  const plotsResult = await query<PlotRow>(
+    `${PLOT_SELECT} WHERE farmer_id = ANY($1::uuid[]) ORDER BY plot_code`,
+    [rows.map((row) => row.id)],
+  );
+  const byFarmer = new Map<string, Plot[]>();
+  for (const plotRow of plotsResult.rows) {
+    const list = byFarmer.get(plotRow.farmer_id) ?? [];
+    list.push(mapPlotRow(plotRow));
+    byFarmer.set(plotRow.farmer_id, list);
+  }
+  return rows.map((row) => mapFarmerRow(row, byFarmer.get(row.id) ?? []));
 }
 
 export async function getFarmerById(id: string): Promise<Farmer | null> {
