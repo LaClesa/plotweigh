@@ -151,7 +151,7 @@ export default function WeighPage() {
     setFarmer(selected);
     setError(null);
     // A farmer with exactly one plot never needs a plot-selection click.
-    setPlotId(selected.plots.length === 1 ? selected.plots[0].id : null);
+    setPlotId(selected.plots.length === 1 ? (selected.plots[0]?.id ?? null) : null);
   }, []);
 
   function handleReset() {
@@ -192,7 +192,7 @@ export default function WeighPage() {
       farmerId: farmer.id,
       farmerName: farmer.name,
       farmerCode: farmer.code,
-      plotName: plot?.name ?? '',
+      plotName: plot?.plotCode ?? '',
       weightKg: String(weight),
       buyerName: buyerName.trim(),
     });
@@ -206,7 +206,7 @@ export default function WeighPage() {
 
       <div style={cardStyle}>
         <span style={labelStyle}>Farmer</span>
-        <FarmerLookup onSelect={handleFarmerSelect} autoFocus />
+        <FarmerLookup onSelect={handleFarmerSelect} />
 
         {farmer && (
           <div style={selectedFarmerStyle}>
@@ -226,7 +226,7 @@ export default function WeighPage() {
                   onClick={() => setPlotId(plot.id)}
                   style={plot.id === plotId ? activePlotButtonStyle : plotButtonStyle}
                 >
-                  {plot.name}
+                  {plot.plotCode}
                 </button>
               ))}
             </div>

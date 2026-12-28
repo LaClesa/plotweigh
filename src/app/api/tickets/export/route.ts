@@ -20,13 +20,13 @@ function sanitizeForFilename(value: string): string {
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const day = searchParams.get('day') ?? undefined;
-  const buyerName = searchParams.get('buyer') ?? undefined;
+  const buyer = searchParams.get('buyer') ?? undefined;
 
   try {
-    const tickets = await listTickets({ day, buyerName });
+    const tickets = await listTickets({ day, buyer });
     const csv = ticketsToCSV(tickets);
 
-    const parts = ['tickets', day, buyerName].filter(
+    const parts = ['tickets', day, buyer].filter(
       (part): part is string => typeof part === 'string' && part.length > 0
     );
     const filename = `${sanitizeForFilename(parts.join('-') || 'all')}.csv`;

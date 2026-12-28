@@ -36,8 +36,13 @@ function validateAndCloseRing(positions: unknown[]): number[][] {
     return [lng, lat];
   });
 
-  const [firstLng, firstLat] = ring[0];
-  const [lastLng, lastLat] = ring[ring.length - 1];
+  const first = ring[0];
+  const last = ring[ring.length - 1];
+  if (!first || !last) {
+    throw new InvalidPolygonError('Polygon ring must have at least 3 distinct positions');
+  }
+  const [firstLng, firstLat] = first;
+  const [lastLng, lastLat] = last;
   const isClosed = firstLng === lastLng && firstLat === lastLat;
   // Draw tools (and some buyers' GPS apps) often omit the closing vertex;
   // close it here rather than rejecting an otherwise valid field boundary.
@@ -77,7 +82,10 @@ export function parseGeoJSONPolygon(input: unknown): GeoJSONPolygon {
 }
 
 export function polygonToWKT(polygon: GeoJSONPolygon): string {
-  const ring = polygon.coordinates[0];
+  const ring = polygon.coordinates[0] as Position[] | undefined;
+  if (!ring) {
+    throw new InvalidPolygonError('Polygon has no exterior ring');
+  }
   const points = ring.map(([lng, lat]) => `${lng} ${lat}`).join(', ');
   return `POLYGON((${points}))`;
 }
@@ -94,7 +102,12 @@ export function wktToGeoJSONPolygon(wkt: string): GeoJSONPolygon {
     throw new InvalidPolygonError(`Not a single-ring WKT polygon: ${wkt}`);
   }
 
-  const positions = match[1].split(',').map((pair) => {
+  const ringText = match[1];
+  if (ringText === undefined) {
+    throw new InvalidPolygonError(`Not a single-ring WKT polygon: ${wkt}`);
+  }
+
+  const positions = ringText.split(',').map((pair) => {
     const parts = pair.trim().split(/\s+/).map(Number);
     if (parts.length !== 2 || parts.some((n) => Number.isNaN(n))) {
       throw new InvalidPolygonError(`Invalid coordinate pair in WKT: "${pair.trim()}"`);
@@ -112,17 +125,23 @@ const METERS_PER_DEGREE_LNG_AT_EQUATOR = 111320;
 // to well under 1% error for plot-sized polygons (a few hectares); not
 // suitable for anything spanning more than a few km.
 export function polygonAreaHectares(polygon: GeoJSONPolygon): number {
-  const ring = polygon.coordinates[0];
+  const ring = polygon.coordinates[0] as Position[] | undefined;
+  if (!ring) {
+    throw new InvalidPolygonError('Polygon has no exterior ring');
+  }
   const refLat = ring.reduce((sum, [, lat]) => sum + lat, 0) / ring.length;
   const refLatRad = (refLat * Math.PI) / 180;
   const metersPerDegreeLng = METERS_PER_DEGREE_LNG_AT_EQUATOR * Math.cos(refLatRad);
 
-  const projected = ring.map(([lng, lat]) => [lng * metersPerDegreeLng, lat * METERS_PER_DEGREE_LAT]);
+  const projected: Position[] = ring.map(([lng, lat]) => [lng * metersPerDegreeLng, lat * METERS_PER_DEGREE_LAT]);
 
   let twiceArea = 0;
   for (let i = 0; i < projected.length - 1; i++) {
-    const [x1, y1] = projected[i];
-    const [x2, y2] = projected[i + 1];
+    const p1 = projected[i];
+    const p2 = projected[i + 1];
+    if (!p1 || !p2) break;
+    const [x1, y1] = p1;
+    const [x2, y2] = p2;
     twiceArea += x1 * y2 - x2 * y1;
   }
 
@@ -134,13 +153,21 @@ export function polygonAreaHectares(polygon: GeoJSONPolygon): number {
 // placing a marker inside a roughly convex field plot; would be biased for
 // very irregular or concave shapes.
 export function polygonCentroid(polygon: GeoJSONPolygon): Position {
-  const ring = polygon.coordinates[0];
-  const [firstLng, firstLat] = ring[0];
-  const [lastLng, lastLat] = ring[ring.length - 1];
+  const ring = polygon.coordinates[0] as Position[] | undefined;
+  if (!ring) {
+    throw new InvalidPolygonError('Polygon has no exterior ring');
+  }
+  const first = ring[0];
+  const last = ring[ring.length - 1];
+  if (!first || !last) {
+    throw new InvalidPolygonError('Polygon ring must have at least 3 distinct positions');
+  }
+  const [firstLng, firstLat] = first;
+  const [lastLng, lastLat] = last;
   const isClosed = firstLng === lastLng && firstLat === lastLat;
   const vertices = isClosed ? ring.slice(0, -1) : ring;
 
-  const [sumLng, sumLat] = vertices.reduce(
+  const [sumLng, sumLat] = vertices.reduce<Position>(
     (acc, [lng, lat]) => [acc[0] + lng, acc[1] + lat],
     [0, 0],
   );

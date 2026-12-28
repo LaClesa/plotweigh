@@ -27,7 +27,8 @@ const DEFAULT_ZOOM = 14;
 // (first point repeated last), which Leaflet's own LatLng arrays never include.
 function ringFromLatLngs(points: [number, number][]): number[][] {
   const ring = points.map(([lat, lng]) => [lng, lat]);
-  if (ring.length > 0) ring.push(ring[0]);
+  const first = ring[0];
+  if (first) ring.push(first);
   return ring;
 }
 

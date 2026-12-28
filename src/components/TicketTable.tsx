@@ -2,25 +2,25 @@
 
 import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { Ticket } from '@/lib/types';
+import type { TicketWithDetails } from '@/lib/types';
 
-type SortKey = 'ticketCode' | 'farmerName' | 'plotName' | 'weightKg' | 'buyerName' | 'createdAt';
+type SortKey = 'ticketCode' | 'farmerName' | 'plotLabel' | 'weightKg' | 'buyer' | 'createdAt';
 type SortDirection = 'asc' | 'desc';
 
 interface TicketTableProps {
-  tickets: Ticket[];
+  tickets: TicketWithDetails[];
 }
 
 const columns: { key: SortKey; label: string; align?: 'right' }[] = [
   { key: 'ticketCode', label: 'Ticket' },
   { key: 'farmerName', label: 'Farmer' },
-  { key: 'plotName', label: 'Plot' },
+  { key: 'plotLabel', label: 'Plot' },
   { key: 'weightKg', label: 'Weight (kg)', align: 'right' },
-  { key: 'buyerName', label: 'Buyer' },
+  { key: 'buyer', label: 'Buyer' },
   { key: 'createdAt', label: 'Time' },
 ];
 
-function compareValues(a: Ticket, b: Ticket, key: SortKey): number {
+function compareValues(a: TicketWithDetails, b: TicketWithDetails, key: SortKey): number {
   const av = a[key];
   const bv = b[key];
   if (typeof av === 'number' && typeof bv === 'number') return av - bv;
@@ -133,9 +133,9 @@ export default function TicketTable({ tickets }: TicketTableProps) {
             <tr key={ticket.id}>
               <td style={tdMonoStyle}>{ticket.ticketCode}</td>
               <td style={tdStyle}>{ticket.farmerName}</td>
-              <td style={tdStyle}>{ticket.plotName}</td>
+              <td style={tdStyle}>{ticket.plotLabel}</td>
               <td style={{ ...tdMonoStyle, textAlign: 'right' }}>{ticket.weightKg.toFixed(1)}</td>
-              <td style={tdStyle}>{ticket.buyerName}</td>
+              <td style={tdStyle}>{ticket.buyer}</td>
               <td style={tdMonoStyle}>{formatTime(ticket.createdAt)}</td>
             </tr>
           ))}

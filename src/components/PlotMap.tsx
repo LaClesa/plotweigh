@@ -10,19 +10,37 @@ interface PlotMapProps {
   className?: string;
 }
 
+// GeoJSON positions are always [lng, lat, ...], but the project's
+// noUncheckedIndexedAccess setting still types raw index access as possibly
+// undefined, so each coordinate is narrowed explicitly before use.
+function toLngLat(point: number[]): [number, number] {
+  const lng = point[0];
+  const lat = point[1];
+  if (lng === undefined || lat === undefined) {
+    throw new Error('Invalid GeoJSON position: expected [lng, lat]');
+  }
+  return [lng, lat];
+}
+
 function ringToLatLngs(ring: number[][]): [number, number][] {
-  return ring.map(([lng, lat]) => [lat, lng]);
+  return ring.map((point): [number, number] => {
+    const [lng, lat] = toLngLat(point);
+    return [lat, lng];
+  });
 }
 
 function centroidOf(ring: number[][]): [number, number] {
   // GeoJSON rings repeat the first point as the last point; drop it so the
   // closing vertex isn't double-weighted in the average.
   const points = ring.slice(0, -1);
-  const sum = points.reduce(
-    (acc, [lng, lat]) => [acc[0] + lat, acc[1] + lng] as [number, number],
-    [0, 0] as [number, number]
-  );
-  return [sum[0] / points.length, sum[1] / points.length];
+  let latSum = 0;
+  let lngSum = 0;
+  for (const point of points) {
+    const [lng, lat] = toLngLat(point);
+    latSum += lat;
+    lngSum += lng;
+  }
+  return [latSum / points.length, lngSum / points.length];
 }
 
 export default function PlotMap({ polygon, farmerName, plotName, className }: PlotMapProps) {

@@ -6,21 +6,25 @@ function makeTicket(overrides: Partial<TicketWithDetails> = {}): TicketWithDetai
   return {
     id: 'ticket-1',
     ticketCode: 'TKT-20260305-0001',
+    farmerId: 'farmer-1',
+    plotId: 'plot-1',
     weighedAt: '2026-03-05T09:30:00.000Z',
     weightKg: 1234.5,
-    buyerName: 'Acme Rubber Co',
+    buyer: 'Acme Rubber Co',
     notes: null,
-    farmer: { id: 'farmer-1', code: 'F-001', name: 'Jane Doe' },
-    plot: { id: 'plot-1', label: 'Plot A', areaHectares: 2.5 },
+    createdAt: '2026-03-05T09:30:00.000Z',
+    farmerCode: 'F-001',
+    farmerName: 'Jane Doe',
+    plotLabel: 'PLOT-001',
     ...overrides,
-  } as TicketWithDetails;
+  };
 }
 
 describe('ticketsToCSV', () => {
   it('writes a header row when given no tickets', () => {
     const csv = ticketsToCSV([]);
     expect(csv).toBe(
-      'Ticket Code,Weighed At,Farmer Code,Farmer Name,Plot Label,Area (ha),Weight (kg),Buyer,Notes\r\n',
+      'Ticket Code,Weighed At,Farmer Code,Farmer Name,Plot Code,Weight (kg),Buyer,Notes\r\n',
     );
   });
 
@@ -28,12 +32,12 @@ describe('ticketsToCSV', () => {
     const csv = ticketsToCSV([makeTicket()]);
     const lines = csv.split('\r\n');
     expect(lines[1]).toBe(
-      'TKT-20260305-0001,2026-03-05T09:30:00.000Z,F-001,Jane Doe,Plot A,2.5,1234.5,Acme Rubber Co,',
+      'TKT-20260305-0001,2026-03-05T09:30:00.000Z,F-001,Jane Doe,PLOT-001,1234.5,Acme Rubber Co,',
     );
   });
 
   it('escapes fields containing commas', () => {
-    const csv = ticketsToCSV([makeTicket({ buyerName: 'Acme, Rubber & Co' })]);
+    const csv = ticketsToCSV([makeTicket({ buyer: 'Acme, Rubber & Co' })]);
     expect(csv).toContain('"Acme, Rubber & Co"');
   });
 
@@ -50,7 +54,7 @@ describe('ticketsToCSV', () => {
   it('renders null notes as an empty field, not the string "null"', () => {
     const csv = ticketsToCSV([makeTicket({ notes: null })]);
     const lines = csv.split('\r\n');
-    expect(lines[1].endsWith(',')).toBe(true);
+    expect(lines[1]!.endsWith(',')).toBe(true);
   });
 
   it('formats a Date instance for weighedAt as ISO', () => {

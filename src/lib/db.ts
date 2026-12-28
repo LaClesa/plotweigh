@@ -34,7 +34,9 @@ export async function query<T extends QueryResultRow = QueryResultRow>(
   try {
     return await getPool().query<T>(text, params);
   } catch (err) {
-    throw new Error(`Database query failed: ${(err as Error).message}`, { cause: err });
+    const wrapped = new Error(`Database query failed: ${(err as Error).message}`);
+    wrapped.cause = err;
+    throw wrapped;
   }
 }
 

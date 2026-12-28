@@ -3,16 +3,6 @@ export interface GeoJSONPolygon {
   coordinates: number[][][];
 }
 
-export interface Farmer {
-  id: string;
-  farmerCode: string;
-  name: string;
-  phone: string | null;
-  village: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface Plot {
   id: string;
   farmerId: string;
@@ -23,8 +13,15 @@ export interface Plot {
   updatedAt: string;
 }
 
-export interface FarmerWithPlots extends Farmer {
+export interface Farmer {
+  id: string;
+  code: string;
+  name: string;
+  phone: string | null;
+  village: string | null;
   plots: Plot[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Ticket {
@@ -33,8 +30,7 @@ export interface Ticket {
   farmerId: string;
   plotId: string;
   weightKg: number;
-  buyerName: string;
-  moisturePct: number | null;
+  buyer: string;
   notes: string | null;
   weighedAt: string;
   createdAt: string;
@@ -44,7 +40,7 @@ export interface Ticket {
 export interface TicketWithDetails extends Ticket {
   farmerCode: string;
   farmerName: string;
-  plotCode: string;
+  plotLabel: string;
 }
 
 export interface NewFarmerInput {
@@ -76,15 +72,15 @@ export interface NewTicketInput {
   farmerId: string;
   plotId: string;
   weightKg: number;
-  buyerName: string;
-  moisturePct?: number | null;
+  buyer: string;
+  weighedAt?: string;
   notes?: string | null;
 }
 
 // All filter fields are optional; an empty filter returns every ticket.
 export interface TicketFilter {
   day?: string;
-  buyerName?: string;
+  buyer?: string;
   farmerId?: string;
 }
 

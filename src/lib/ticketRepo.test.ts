@@ -39,7 +39,7 @@ describe('listTickets', () => {
 
     await listTickets({ day: '2026-03-05' });
 
-    const [sql, params] = queryMock.mock.calls[0];
+    const [sql, params] = queryMock.mock.calls[0]!;
     expect(sql).toMatch(/weighed_at::date = \$1::date/);
     expect(params).toEqual(['2026-03-05']);
   });
@@ -49,8 +49,8 @@ describe('listTickets', () => {
 
     await listTickets({ buyer: 'Acme Rubber Co' });
 
-    const [sql, params] = queryMock.mock.calls[0];
-    expect(sql).toMatch(/t\.buyer = \$1/);
+    const [sql, params] = queryMock.mock.calls[0]!;
+    expect(sql).toMatch(/t\.buyer_name = \$1/);
     expect(params).toEqual(['Acme Rubber Co']);
   });
 
@@ -59,7 +59,7 @@ describe('listTickets', () => {
 
     await listTickets({ day: '2026-03-05', farmerId: 'farmer-1' });
 
-    const [sql, params] = queryMock.mock.calls[0];
+    const [sql, params] = queryMock.mock.calls[0]!;
     expect(sql).toMatch(/weighed_at::date = \$1::date AND t\.farmer_id = \$2/);
     expect(params).toEqual(['2026-03-05', 'farmer-1']);
   });
@@ -69,7 +69,7 @@ describe('listTickets', () => {
 
     await listTickets();
 
-    const [sql] = queryMock.mock.calls[0];
+    const [sql] = queryMock.mock.calls[0]!;
     expect(sql).not.toMatch(/WHERE/);
   });
 
@@ -77,6 +77,7 @@ describe('listTickets', () => {
     queryMock.mockResolvedValueOnce({ rows: [SAMPLE_TICKET_ROW] });
 
     const [ticket] = await listTickets();
+    if (!ticket) throw new Error('expected a ticket');
 
     expect(ticket.weightKg).toBe(120.5);
     expect(ticket.farmerName).toBe('Jane Doe');

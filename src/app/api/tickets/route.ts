@@ -23,10 +23,10 @@ function isForeignKeyViolation(err: unknown): boolean {
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const day = searchParams.get('day') ?? undefined;
-  const buyerName = searchParams.get('buyer') ?? undefined;
+  const buyer = searchParams.get('buyer') ?? undefined;
 
   try {
-    const tickets = await listTickets({ day, buyerName });
+    const tickets = await listTickets({ day, buyer });
     return NextResponse.json(tickets);
   } catch (err) {
     if (isInvalidTextRepresentation(err)) {
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
 
-  const { farmerId, plotId, weightKg, buyerName, notes, weighedAt } = body;
+  const { farmerId, plotId, weightKg, buyer, notes, weighedAt } = body;
 
   if (!farmerId || typeof farmerId !== 'string') {
     return NextResponse.json({ error: 'farmerId is required' }, { status: 400 });
@@ -56,8 +56,8 @@ export async function POST(request: NextRequest) {
   if (typeof weightKg !== 'number' || !Number.isFinite(weightKg) || weightKg <= 0) {
     return NextResponse.json({ error: 'weightKg must be a positive number' }, { status: 400 });
   }
-  if (!buyerName || typeof buyerName !== 'string' || buyerName.trim().length === 0) {
-    return NextResponse.json({ error: 'buyerName is required' }, { status: 400 });
+  if (!buyer || typeof buyer !== 'string' || buyer.trim().length === 0) {
+    return NextResponse.json({ error: 'buyer is required' }, { status: 400 });
   }
   if (notes !== undefined && notes !== null && typeof notes !== 'string') {
     return NextResponse.json({ error: 'notes must be a string' }, { status: 400 });
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
       farmerId,
       plotId,
       weightKg,
-      buyerName: buyerName.trim(),
+      buyer: buyer.trim(),
       notes: typeof notes === 'string' ? notes : null,
       weighedAt: typeof weighedAt === 'string' ? weighedAt : undefined,
     });

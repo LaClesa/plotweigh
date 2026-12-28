@@ -22,8 +22,8 @@ const UNIQUE_VIOLATION = '23505';
 const MAX_SEQUENCE_RETRIES = 5;
 
 const TICKET_SELECT = `
-  SELECT t.id, t.ticket_code, t.farmer_id, t.plot_id, t.buyer, t.weight_kg, t.weighed_at, t.notes, t.created_at,
-         f.name AS farmer_name, f.farmer_code AS farmer_code, p.label AS plot_label
+  SELECT t.id, t.ticket_code, t.farmer_id, t.plot_id, t.buyer_name AS buyer, t.weight_kg, t.weighed_at, t.notes, t.created_at,
+         f.name AS farmer_name, f.farmer_code AS farmer_code, p.plot_code AS plot_label
   FROM tickets t
   JOIN farmers f ON f.id = t.farmer_id
   JOIN plots p ON p.id = t.plot_id
@@ -55,7 +55,9 @@ async function countTicketsForDay(dateStamp: string): Promise<number> {
     `SELECT COUNT(*)::text AS count FROM tickets WHERE ticket_code LIKE $1`,
     [`TKT-${dateStamp}-%`],
   );
-  return Number(result.rows[0].count);
+  const row = result.rows[0];
+  if (!row) throw new Error('Count query did not return a row');
+  return Number(row.count);
 }
 
 export async function getTicketById(id: string): Promise<TicketWithDetails | null> {
@@ -74,7 +76,7 @@ export async function listTickets(filter: TicketFilter = {}): Promise<TicketWith
   }
   if (filter.buyer) {
     params.push(filter.buyer);
-    conditions.push(`t.buyer = $${params.length}`);
+    conditions.push(`t.buyer_name = $${params.length}`);
   }
   if (filter.farmerId) {
     params.push(filter.farmerId);
@@ -101,12 +103,14 @@ export async function createTicket(input: NewTicketInput): Promise<TicketWithDet
     const ticketCode = await nextTicketCode(countTicketsForDay, weighedAt);
     try {
       const inserted = await query<{ id: string }>(
-        `INSERT INTO tickets (ticket_code, farmer_id, plot_id, buyer, weight_kg, weighed_at, notes)
+        `INSERT INTO tickets (ticket_code, farmer_id, plot_id, buyer_name, weight_kg, weighed_at, notes)
          VALUES ($1, $2, $3, $4, $5, $6, $7)
          RETURNING id`,
         [ticketCode, input.farmerId, input.plotId, input.buyer, input.weightKg, weighedAt.toISOString(), input.notes ?? null],
       );
-      const ticket = await getTicketById(inserted.rows[0].id);
+      const insertedRow = inserted.rows[0];
+      if (!insertedRow) throw new Error('Ticket insert did not return a row');
+      const ticket = await getTicketById(insertedRow.id);
       if (!ticket) throw new Error('Ticket vanished immediately after insert');
       return ticket;
     } catch (err) {

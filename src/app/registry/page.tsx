@@ -228,8 +228,8 @@ const footerRowStyle: CSSProperties = {
 function toPlotDrafts(farmerData: Farmer): PlotDraft[] {
   return farmerData.plots.map((plot) => ({
     id: plot.id,
-    name: plot.name,
-    polygon: plot.polygon ? ((plot.polygon as unknown) as EditablePolygon) : null,
+    name: plot.plotCode,
+    polygon: plot.geojson ? ((plot.geojson as unknown) as EditablePolygon) : null,
   }));
 }
 
@@ -316,7 +316,7 @@ export default function RegistryPage() {
     setSaveSuccess(false);
   }
 
-  function handlePlotPolygonChange(index: number, polygon: EditablePolygon) {
+  function handlePlotPolygonChange(index: number, polygon: EditablePolygon | null) {
     setPlotDrafts((prev) => prev.map((p, i) => (i === index ? { ...p, polygon } : p)));
     setSaveSuccess(false);
   }

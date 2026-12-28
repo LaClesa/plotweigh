@@ -29,7 +29,7 @@ describe('parseGeoJSONPolygon', () => {
 
   it('parses a valid polygon from a JSON string', () => {
     const result = parseGeoJSONPolygon(JSON.stringify(SQUARE_300M));
-    expect(result.coordinates[0][0]).toEqual([0, 0]);
+    expect(result.coordinates[0]![0]).toEqual([0, 0]);
   });
 
   it('auto-closes a ring left open by draw tools', () => {
@@ -39,7 +39,7 @@ describe('parseGeoJSONPolygon', () => {
     };
     const result = parseGeoJSONPolygon(open);
     expect(result.coordinates[0]).toHaveLength(5);
-    expect(result.coordinates[0][4]).toEqual([0, 0]);
+    expect(result.coordinates[0]![4]).toEqual([0, 0]);
   });
 
   it('rejects malformed JSON strings', () => {

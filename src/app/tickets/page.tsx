@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import TicketTable from '@/components/TicketTable';
-import type { Ticket } from '@/lib/types';
+import type { TicketWithDetails } from '@/lib/types';
 
 const DEBOUNCE_MS = 300;
 
@@ -109,7 +109,7 @@ export default function TicketsPage() {
   const [day, setDay] = useState('');
   const [buyerInput, setBuyerInput] = useState('');
   const [buyer, setBuyer] = useState('');
-  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [tickets, setTickets] = useState<TicketWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -134,7 +134,7 @@ export default function TicketsPage() {
         if (!res.ok) {
           throw new Error(`Failed to load tickets (${res.status})`);
         }
-        return res.json() as Promise<Ticket[]>;
+        return res.json() as Promise<TicketWithDetails[]>;
       })
       .then((data) => {
         if (!cancelled) setTickets(data);

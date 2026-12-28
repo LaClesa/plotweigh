@@ -32,8 +32,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
 
-  if (!body.code?.trim() || !body.name?.trim()) {
-    return NextResponse.json({ error: 'code and name are required' }, { status: 400 });
+  if (!body.farmerCode?.trim() || !body.name?.trim()) {
+    return NextResponse.json({ error: 'farmerCode and name are required' }, { status: 400 });
   }
 
   try {

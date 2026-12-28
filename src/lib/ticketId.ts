@@ -39,7 +39,11 @@ export function parseTicketCode(code: string): { dateStamp: string; sequence: nu
   if (!match) {
     throw new Error(`Not a valid ticket code: "${code}"`);
   }
-  return { dateStamp: match[1], sequence: Number(match[2]) };
+  const [, dateStamp, sequencePart] = match;
+  if (!dateStamp || !sequencePart) {
+    throw new Error(`Not a valid ticket code: "${code}"`);
+  }
+  return { dateStamp, sequence: Number(sequencePart) };
 }
 
 // The daily count must come from a query the caller runs inside the same
