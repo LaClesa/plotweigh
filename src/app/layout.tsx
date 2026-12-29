@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google';
 import Link from 'next/link';
+import { Scale, Receipt, Users } from 'lucide-react';
 import './globals.css';
 
 const plexSans = IBM_Plex_Sans({
@@ -29,12 +30,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="app-shell">
           <header className="app-header">
             <Link href="/" className="app-brand">
-              PlotWeigh
+              <span className="app-brand-mark mono">PW</span>
+              <span>PlotWeigh</span>
             </Link>
-            <nav className="app-nav">
-              <Link href="/weigh">Weigh</Link>
-              <Link href="/tickets">Tickets</Link>
-              <Link href="/registry">Registry</Link>
+            <nav className="app-nav" aria-label="Primary">
+              <Link href="/weigh" className="app-nav-link">
+                <Scale className="icon" aria-hidden="true" />
+                Weigh
+              </Link>
+              <Link href="/tickets" className="app-nav-link">
+                <Receipt className="icon" aria-hidden="true" />
+                Tickets
+              </Link>
+              <Link href="/registry" className="app-nav-link">
+                <Users className="icon" aria-hidden="true" />
+                Registry
+              </Link>
             </nav>
           </header>
           <main className="app-main">{children}</main>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { MapPin } from 'lucide-react';
 import type { Map as LeafletMap, Polygon as LeafletPolygon, Marker as LeafletMarker } from 'leaflet';
 
 interface PlotMapProps {
@@ -80,14 +81,21 @@ export default function PlotMap({ polygon, farmerName, plotName, className }: Pl
 
       const latLngs = ringToLatLngs(outerRing);
       const leafletPolygon = L.polygon(latLngs, {
-        color: '#8A3B12',
+        color: 'var(--accent)',
         weight: 2,
-        fillColor: '#8A3B12',
+        fillColor: 'var(--accent)',
         fillOpacity: 0.15,
       }).addTo(map);
 
       const [centerLat, centerLng] = centroidOf(outerRing);
-      const marker = L.marker([centerLat, centerLng]).addTo(map);
+      const marker = L.marker([centerLat, centerLng], {
+        icon: L.divIcon({
+          className: 'plot-map-marker',
+          html: '<div style="width:16px;height:16px;background:var(--accent);border:2px solid var(--on-accent);border-radius:50%;box-shadow:var(--elevation);"></div>',
+          iconSize: [16, 16],
+          iconAnchor: [8, 8],
+        }),
+      }).addTo(map);
       marker.bindPopup(plotName ? `${farmerName} \u2014 ${plotName}` : farmerName);
 
       layersRef.current = { polygon: leafletPolygon, marker };
@@ -110,14 +118,33 @@ export default function PlotMap({ polygon, farmerName, plotName, className }: Pl
   return (
     <div className={className} style={{ position: 'relative', width: '100%', height: '100%' }}>
       <div
+        className="panel"
+        style={{
+          position: 'absolute',
+          top: 'var(--space-2)',
+          left: 'var(--space-2)',
+          zIndex: 1000,
+          padding: 'var(--space-1) var(--space-2)',
+          maxWidth: 260,
+        }}
+      >
+        <p className="kicker" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <MapPin className="icon" aria-hidden="true" />
+          Plot
+        </p>
+        <p style={{ fontSize: 'var(--text-md)', fontWeight: 600, margin: 0 }}>{plotName ?? '\u2014'}</p>
+        <p className="text-muted" style={{ fontSize: 'var(--text-xs)', margin: 0 }}>
+          {farmerName}
+        </p>
+      </div>
+      <div
         ref={containerRef}
         style={{
           width: '100%',
           height: '100%',
           minHeight: 320,
-          border: '1px solid #C9C2B4',
-          borderRadius: 2,
-          background: '#F5F3EE',
+          background: 'var(--background)',
+          borderRadius: 'var(--radius)',
         }}
       />
     </div>

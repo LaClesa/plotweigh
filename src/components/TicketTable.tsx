@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { ArrowUp, ArrowDown, Receipt } from 'lucide-react';
 import type { TicketWithDetails } from '@/lib/types';
 
 type SortKey = 'ticketCode' | 'farmerName' | 'plotLabel' | 'weightKg' | 'buyer' | 'createdAt';
@@ -38,53 +38,6 @@ function formatTime(iso: string): string {
   });
 }
 
-const wrapperStyle: CSSProperties = {
-  border: '1px solid #C9C2B4',
-  borderRadius: '2px',
-  overflow: 'hidden',
-  backgroundColor: '#FFFFFF',
-};
-
-const tableStyle: CSSProperties = {
-  width: '100%',
-  borderCollapse: 'collapse',
-  fontFamily: 'IBM Plex Sans, sans-serif',
-  color: '#1C1B19',
-};
-
-const thStyle: CSSProperties = {
-  padding: '10px 12px',
-  borderBottom: '1px solid #C9C2B4',
-  fontSize: '13px',
-  fontWeight: 600,
-  color: '#6B6456',
-  userSelect: 'none',
-  whiteSpace: 'nowrap',
-  cursor: 'pointer',
-  background: '#F5F3EE',
-};
-
-const tdStyle: CSSProperties = {
-  padding: '8px 12px',
-  borderBottom: '1px solid #C9C2B4',
-  fontSize: '14px',
-};
-
-const tdMonoStyle: CSSProperties = {
-  ...tdStyle,
-  fontFamily: 'IBM Plex Mono, monospace',
-};
-
-const emptyStyle: CSSProperties = {
-  padding: '24px',
-  textAlign: 'center',
-  color: '#6B6456',
-  fontFamily: 'IBM Plex Sans, sans-serif',
-  border: '1px solid #C9C2B4',
-  borderRadius: '2px',
-  backgroundColor: '#FFFFFF',
-};
-
 export default function TicketTable({ tickets }: TicketTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>('createdAt');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
@@ -107,40 +60,66 @@ export default function TicketTable({ tickets }: TicketTableProps) {
     }
   }
 
-  if (tickets.length === 0) {
-    return <div style={emptyStyle}>No tickets recorded for this filter.</div>;
-  }
-
   return (
-    <div style={wrapperStyle}>
-      <table style={tableStyle}>
-        <thead>
-          <tr>
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                onClick={() => handleSort(col.key)}
-                style={{ ...thStyle, textAlign: col.align ?? 'left' }}
-              >
-                {col.label}
-                {sortKey === col.key ? (sortDirection === 'asc' ? ' \u2191' : ' \u2193') : ''}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((ticket) => (
-            <tr key={ticket.id}>
-              <td style={tdMonoStyle}>{ticket.ticketCode}</td>
-              <td style={tdStyle}>{ticket.farmerName}</td>
-              <td style={tdStyle}>{ticket.plotLabel}</td>
-              <td style={{ ...tdMonoStyle, textAlign: 'right' }}>{ticket.weightKg.toFixed(1)}</td>
-              <td style={tdStyle}>{ticket.buyer}</td>
-              <td style={tdMonoStyle}>{formatTime(ticket.createdAt)}</td>
+    <div className="panel" style={{ padding: 0, overflow: 'hidden' }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: 'var(--space-2) var(--space-3)',
+          borderBottom: '1px solid var(--border)',
+        }}
+      >
+        <span className="figure-label">
+          {tickets.length} ticket{tickets.length === 1 ? '' : 's'}
+        </span>
+      </div>
+      {tickets.length === 0 ? (
+        <div className="empty-state">
+          <Receipt className="icon" aria-hidden="true" />
+          <p>No tickets recorded for this filter.</p>
+        </div>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              {columns.map((col) => (
+                <th
+                  key={col.key}
+                  onClick={() => handleSort(col.key)}
+                  style={{ textAlign: col.align ?? 'left', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    {col.label}
+                    {sortKey === col.key ? (
+                      sortDirection === 'asc' ? (
+                        <ArrowUp className="icon" aria-hidden="true" />
+                      ) : (
+                        <ArrowDown className="icon" aria-hidden="true" />
+                      )
+                    ) : null}
+                  </span>
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {sorted.map((ticket) => (
+              <tr key={ticket.id}>
+                <td className="mono">{ticket.ticketCode}</td>
+                <td>{ticket.farmerName}</td>
+                <td>{ticket.plotLabel}</td>
+                <td className="mono" style={{ textAlign: 'right' }}>
+                  {ticket.weightKg.toFixed(1)}
+                </td>
+                <td>{ticket.buyer}</td>
+                <td className="mono">{formatTime(ticket.createdAt)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }

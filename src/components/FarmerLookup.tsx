@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Search, User, AlertTriangle } from 'lucide-react';
 import type { Farmer } from '@/lib/types';
 
 interface FarmerLookupProps {
@@ -86,20 +87,30 @@ export default function FarmerLookup({
 
   return (
     <div className="farmer-lookup">
-      <input
-        ref={inputRef}
-        type="text"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        autoFocus
-        autoComplete="off"
-        spellCheck={false}
-        aria-label="Farmer lookup"
-      />
-      {loading && <div className="status">Searching...</div>}
-      {error && <div className="status error">{error}</div>}
+      <div className="search-field">
+        <Search className="icon" aria-hidden="true" />
+        <input
+          id="farmer-lookup"
+          ref={inputRef}
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          autoFocus
+          autoComplete="off"
+          spellCheck={false}
+          aria-label="Farmer lookup"
+          className="mono"
+        />
+      </div>
+      {loading && <p className="status">Searching...</p>}
+      {error && (
+        <p className="status error">
+          <AlertTriangle className="icon" aria-hidden="true" />
+          {error}
+        </p>
+      )}
       {results.length > 0 && (
         <ul className="results">
           {results.map((farmer, i) => (
@@ -110,7 +121,8 @@ export default function FarmerLookup({
                 onMouseEnter={() => setActiveIndex(i)}
                 onClick={() => handleSelect(farmer)}
               >
-                <span className="code">{farmer.code}</span>
+                <User className="icon row-icon" aria-hidden="true" />
+                <span className="code mono">{farmer.code}</span>
                 <span className="name">{farmer.name}</span>
                 {farmer.village && <span className="village">{farmer.village}</span>}
               </button>
@@ -122,33 +134,21 @@ export default function FarmerLookup({
         .farmer-lookup {
           position: relative;
           width: 100%;
-          font-family: 'IBM Plex Sans', sans-serif;
         }
-        input {
+        .search-field input {
           width: 100%;
-          box-sizing: border-box;
-          padding: 14px 16px;
-          font-size: 20px;
-          font-family: 'IBM Plex Mono', monospace;
-          background: #FFFFFF;
-          color: #1C1B19;
-          border: 1px solid #C9C2B4;
-          border-radius: 2px;
-          outline: none;
-        }
-        input:focus {
-          border-color: #8A3B12;
-        }
-        input::placeholder {
-          color: #6B6456;
+          font-size: var(--text-md);
         }
         .status {
-          margin-top: 6px;
-          font-size: 13px;
-          color: #6B6456;
+          display: flex;
+          align-items: center;
+          gap: var(--space-1);
+          margin: var(--space-1) 0 0;
+          font-size: var(--text-xs);
+          color: var(--muted);
         }
         .status.error {
-          color: #8A3B12;
+          color: var(--danger);
         }
         .results {
           position: absolute;
@@ -156,48 +156,51 @@ export default function FarmerLookup({
           top: 100%;
           left: 0;
           right: 0;
-          margin: 4px 0 0;
+          margin: var(--space-1) 0 0;
           padding: 0;
           list-style: none;
-          background: #FFFFFF;
-          border: 1px solid #C9C2B4;
-          border-radius: 2px;
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: var(--radius);
+          box-shadow: var(--elevation);
           max-height: 320px;
           overflow-y: auto;
         }
         .results li + li {
-          border-top: 1px solid #C9C2B4;
+          border-top: 1px solid var(--border);
         }
         .results button {
           display: flex;
           align-items: center;
-          gap: 12px;
+          gap: var(--space-1);
           width: 100%;
-          padding: 10px 16px;
+          min-height: 44px;
+          padding: var(--space-1) var(--space-2);
           background: none;
           border: none;
+          border-radius: 0;
           text-align: left;
-          cursor: pointer;
-          font-family: 'IBM Plex Sans', sans-serif;
-          font-size: 15px;
-          color: #1C1B19;
+          font-size: var(--text-sm);
+          color: var(--text);
         }
         .results button.active,
         .results button:hover {
-          background: #F5F3EE;
+          background: var(--background);
+        }
+        .row-icon {
+          color: var(--muted);
         }
         .code {
-          font-family: 'IBM Plex Mono', monospace;
           font-weight: 600;
-          color: #8A3B12;
-          min-width: 72px;
+          color: var(--accent);
+          min-width: 76px;
         }
         .name {
           flex: 1;
         }
         .village {
-          font-size: 13px;
-          color: #6B6456;
+          font-size: var(--text-xs);
+          color: var(--muted);
         }
       `}</style>
     </div>

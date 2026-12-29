@@ -1,5 +1,7 @@
 # PlotWeigh
 
+![plotweigh](docs/screenshot.png)
+
 ## Problem
 
 Rubber and other smallholder cooperatives weigh deliveries from thousands of farmers into one mixed batch, recorded on paper slips. Once mixed, a batch cannot be traced back to the specific plots that supplied it. When a buyer runs EUDR-style due diligence and asks "which plots fed this consignment, and are any of them deforestation risk?", the cooperative has no answer, and the buyer discounts or rejects the whole batch.

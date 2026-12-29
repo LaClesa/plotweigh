@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import { Scale, MapPinned, Receipt, Users, ArrowRight, type LucideIcon } from 'lucide-react';
 
 interface ScreenLink {
   href: string;
   title: string;
   description: string;
+  icon: LucideIcon;
 }
 
 const screens: ScreenLink[] = [
@@ -11,68 +13,59 @@ const screens: ScreenLink[] = [
     href: '/weigh',
     title: 'Weigh-In',
     description: 'Fast farmer lookup, plot confirmation, and weight entry for a sub-20-second ticket.',
+    icon: Scale,
   },
   {
     href: '/weigh',
     title: 'Plot Check',
     description: "Map view of the farmer's registered plot, shown automatically before a ticket is confirmed.",
+    icon: MapPinned,
   },
   {
     href: '/tickets',
     title: 'Daily Log',
     description: 'Filter tickets by day or buyer and export a traceable CSV for due-diligence requests.',
+    icon: Receipt,
   },
   {
     href: '/registry',
     title: 'Farmer & Plot Registry',
     description: 'Add farmers, edit details, and draw or update plot polygons on file.',
+    icon: Users,
   },
 ];
 
 export default function HomePage() {
   return (
-    <main style={{ padding: '2rem', maxWidth: 960, margin: '0 auto' }}>
-      <h1
-        style={{
-          fontFamily: '"IBM Plex Mono", monospace',
-          fontSize: '1.5rem',
-          color: '#1C1B19',
-          marginBottom: '0.5rem',
-        }}
-      >
-        plotweigh
-      </h1>
-      <p style={{ fontFamily: '"IBM Plex Sans", sans-serif', color: '#6B6456', marginBottom: '2rem', maxWidth: 640 }}>
-        Every weighbridge ticket stamped with a farmer ID and a plot polygon already on file, so a batch can be
-        traced back to the ground it came from.
-      </p>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '1rem',
-        }}
-      >
+    <div className="stack stack-loose">
+      <div className="stack stack-tight">
+        <p className="kicker">Weighbridge capture</p>
+        <h1 className="page-title">Stamp every ticket with a farmer ID and a plot on file.</h1>
+        <p className="page-lede">
+          Rubber and other smallholder cooperatives weigh deliveries from thousands of farmers into one mixed
+          batch. PlotWeigh ties each weighing back to the plot it came from, so a batch can answer a buyer&rsquo;s
+          due-diligence question instead of losing the whole consignment.
+        </p>
+        <div>
+          <Link href="/weigh" className="button-primary">
+            <Scale aria-hidden="true" size={18} />
+            Start weighing
+          </Link>
+        </div>
+      </div>
+      <div className="grid-cards">
         {screens.map((screen) => (
-          <Link
-            key={screen.title}
-            href={screen.href}
-            style={{
-              display: 'block',
-              padding: '1.25rem',
-              background: '#FFFFFF',
-              border: '1px solid #C9C2B4',
-              borderRadius: '2px',
-              color: '#1C1B19',
-              textDecoration: 'none',
-              fontFamily: '"IBM Plex Sans", sans-serif',
-            }}
-          >
-            <h2 style={{ fontSize: '1rem', margin: '0 0 0.5rem', color: '#8A3B12' }}>{screen.title}</h2>
-            <p style={{ fontSize: '0.875rem', color: '#6B6456', margin: 0 }}>{screen.description}</p>
+          <Link key={screen.title} href={screen.href} className="panel card-link">
+            <screen.icon className="card-link-icon" aria-hidden="true" />
+            <h2 className="card-link-title">{screen.title}</h2>
+            <p className="card-link-desc">{screen.description}</p>
+            <span className="card-link-cta">
+              Open
+              <ArrowRight className="icon" aria-hidden="true" />
+            </span>
           </Link>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

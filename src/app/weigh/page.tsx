@@ -1,143 +1,10 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import type { CSSProperties } from 'react';
 import { useRouter } from 'next/navigation';
+import { User, MapPin, Scale, Receipt, AlertTriangle, RotateCcw, ArrowRight } from 'lucide-react';
 import FarmerLookup from '@/components/FarmerLookup';
 import type { Farmer } from '@/lib/types';
-
-const pageStyle: CSSProperties = {
-  minHeight: '100vh',
-  backgroundColor: '#F5F3EE',
-  color: '#1C1B19',
-  fontFamily: 'IBM Plex Sans, sans-serif',
-  padding: '32px 24px',
-  maxWidth: '640px',
-  margin: '0 auto',
-};
-
-const titleStyle: CSSProperties = {
-  fontSize: '28px',
-  fontWeight: 600,
-  margin: '0 0 4px',
-};
-
-const subtitleStyle: CSSProperties = {
-  fontSize: '14px',
-  color: '#6B6456',
-  margin: '0 0 24px',
-};
-
-const cardStyle: CSSProperties = {
-  backgroundColor: '#FFFFFF',
-  border: '1px solid #C9C2B4',
-  borderRadius: '2px',
-  padding: '24px',
-  display: 'flex',
-  flexDirection: 'column',
-};
-
-const labelStyle: CSSProperties = {
-  fontSize: '12px',
-  fontWeight: 600,
-  color: '#6B6456',
-  textTransform: 'uppercase',
-  letterSpacing: '0.04em',
-  marginTop: '16px',
-  marginBottom: '6px',
-};
-
-const inputStyle: CSSProperties = {
-  fontFamily: 'IBM Plex Mono, monospace',
-  fontSize: '18px',
-  padding: '10px 12px',
-  border: '1px solid #C9C2B4',
-  borderRadius: '2px',
-  backgroundColor: '#FFFFFF',
-  color: '#1C1B19',
-};
-
-const selectedFarmerStyle: CSSProperties = {
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'baseline',
-  backgroundColor: '#F5F3EE',
-  border: '1px solid #C9C2B4',
-  borderRadius: '2px',
-  padding: '10px 12px',
-  marginTop: '8px',
-};
-
-const farmerNameStyle: CSSProperties = {
-  fontSize: '16px',
-  fontWeight: 600,
-};
-
-const farmerCodeStyle: CSSProperties = {
-  fontFamily: 'IBM Plex Mono, monospace',
-  fontSize: '13px',
-  color: '#6B6456',
-};
-
-const plotListStyle: CSSProperties = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '8px',
-};
-
-const plotButtonStyle: CSSProperties = {
-  fontFamily: 'IBM Plex Sans, sans-serif',
-  fontSize: '14px',
-  padding: '8px 14px',
-  border: '1px solid #C9C2B4',
-  borderRadius: '2px',
-  backgroundColor: '#FFFFFF',
-  color: '#1C1B19',
-  cursor: 'pointer',
-};
-
-const activePlotButtonStyle: CSSProperties = {
-  ...plotButtonStyle,
-  backgroundColor: '#8A3B12',
-  borderColor: '#8A3B12',
-  color: '#FFFFFF',
-};
-
-const errorTextStyle: CSSProperties = {
-  color: '#8A3B12',
-  fontSize: '13px',
-  marginTop: '12px',
-};
-
-const actionsRowStyle: CSSProperties = {
-  display: 'flex',
-  justifyContent: 'flex-end',
-  gap: '12px',
-  marginTop: '24px',
-};
-
-const primaryButtonStyle: CSSProperties = {
-  fontFamily: 'IBM Plex Sans, sans-serif',
-  fontSize: '15px',
-  fontWeight: 600,
-  padding: '12px 24px',
-  border: '1px solid #8A3B12',
-  borderRadius: '2px',
-  backgroundColor: '#8A3B12',
-  color: '#FFFFFF',
-  cursor: 'pointer',
-};
-
-const secondaryButtonStyle: CSSProperties = {
-  fontFamily: 'IBM Plex Sans, sans-serif',
-  fontSize: '15px',
-  padding: '12px 24px',
-  border: '1px solid #C9C2B4',
-  borderRadius: '2px',
-  backgroundColor: '#FFFFFF',
-  color: '#1C1B19',
-  cursor: 'pointer',
-};
 
 export default function WeighPage() {
   const router = useRouter();
@@ -200,83 +67,139 @@ export default function WeighPage() {
   }
 
   return (
-    <main style={pageStyle}>
-      <h1 style={titleStyle}>New weighing</h1>
-      <p style={subtitleStyle}>Find the farmer, confirm the plot, record the weight.</p>
+    <div className="container-narrow stack-loose">
+      <div className="stack-tight">
+        <p className="kicker">Weighbridge</p>
+        <h1 className="page-title">New weighing</h1>
+        <p className="page-lede">Find the farmer, confirm the plot, record the weight.</p>
+      </div>
 
-      <div style={cardStyle}>
-        <span style={labelStyle}>Farmer</span>
-        <FarmerLookup onSelect={handleFarmerSelect} />
+      <div className="card stack">
+        <div className="field">
+          <label className="field-label cluster" htmlFor="farmer-lookup">
+            <User className="icon" aria-hidden="true" />
+            Farmer
+          </label>
+          <FarmerLookup onSelect={handleFarmerSelect} />
 
-        {farmer && (
-          <div style={selectedFarmerStyle}>
-            <span style={farmerNameStyle}>{farmer.name}</span>
-            <span style={farmerCodeStyle}>{farmer.code}</span>
-          </div>
-        )}
+          {farmer && (
+            <div className="selected-farmer">
+              <span className="selected-farmer-name">{farmer.name}</span>
+              <span className="selected-farmer-code mono">{farmer.code}</span>
+            </div>
+          )}
+        </div>
 
         {farmer && farmer.plots.length > 0 && (
-          <>
-            <span style={labelStyle}>Plot</span>
-            <div style={plotListStyle}>
+          <div className="field">
+            <span className="field-label cluster">
+              <MapPin className="icon" aria-hidden="true" />
+              Plot
+            </span>
+            <div className="cluster">
               {farmer.plots.map((plot) => (
                 <button
                   type="button"
                   key={plot.id}
                   onClick={() => setPlotId(plot.id)}
-                  style={plot.id === plotId ? activePlotButtonStyle : plotButtonStyle}
+                  className={plot.id === plotId ? '' : 'secondary'}
                 >
                   {plot.plotCode}
                 </button>
               ))}
             </div>
-          </>
+          </div>
         )}
 
         {farmer && farmer.plots.length === 0 && (
-          <p style={errorTextStyle}>
+          <p className="form-error">
+            <AlertTriangle className="icon" aria-hidden="true" />
             No plot is registered for this farmer. Add one in the registry before weighing.
           </p>
         )}
 
-        <label style={labelStyle} htmlFor="weight-kg">
-          Weight (kg)
-        </label>
-        <input
-          id="weight-kg"
-          type="number"
-          inputMode="decimal"
-          min="0"
-          step="0.1"
-          value={weightKg}
-          onChange={(e) => setWeightKg(e.target.value)}
-          style={inputStyle}
-          placeholder="0.0"
-        />
+        <div className="field">
+          <label className="field-label cluster" htmlFor="weight-kg">
+            <Scale className="icon" aria-hidden="true" />
+            Weight (kg)
+          </label>
+          <input
+            id="weight-kg"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.1"
+            value={weightKg}
+            onChange={(e) => setWeightKg(e.target.value)}
+            placeholder="0.0"
+            className="mono"
+            style={{ fontSize: 'var(--text-lg)' }}
+          />
+        </div>
 
-        <label style={labelStyle} htmlFor="buyer-name">
-          Buyer
-        </label>
-        <input
-          id="buyer-name"
-          type="text"
-          value={buyerName}
-          onChange={(e) => setBuyerName(e.target.value)}
-          style={inputStyle}
-          placeholder="Buyer name"
-        />
+        <div className="field">
+          <label className="field-label cluster" htmlFor="buyer-name">
+            <Receipt className="icon" aria-hidden="true" />
+            Buyer
+          </label>
+          <input
+            id="buyer-name"
+            type="text"
+            value={buyerName}
+            onChange={(e) => setBuyerName(e.target.value)}
+            placeholder="Buyer name"
+          />
+        </div>
 
-        {error && <p style={errorTextStyle}>{error}</p>}
+        {error && (
+          <p className="form-error">
+            <AlertTriangle className="icon" aria-hidden="true" />
+            {error}
+          </p>
+        )}
 
-        <div style={actionsRowStyle}>
-          <button type="button" onClick={handleReset} style={secondaryButtonStyle}>
+        <div className="cluster" style={{ justifyContent: 'flex-end' }}>
+          <button type="button" onClick={handleReset} className="secondary">
+            <RotateCcw className="icon" aria-hidden="true" />
             Clear
           </button>
-          <button type="button" onClick={handleContinue} style={primaryButtonStyle}>
+          <button type="button" onClick={handleContinue}>
             Continue to plot check
+            <ArrowRight className="icon" aria-hidden="true" />
           </button>
         </div>
       </div>
-    </main>
+
+      <style jsx>{`
+        .selected-farmer {
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          gap: var(--space-2);
+          background: var(--background);
+          border: 1px solid var(--border);
+          border-radius: var(--radius);
+          padding: var(--space-1) var(--space-2);
+          margin-top: var(--space-1);
+        }
+        .selected-farmer-name {
+          font-family: var(--font-display);
+          font-weight: 600;
+          font-size: var(--text-md);
+        }
+        .selected-farmer-code {
+          color: var(--muted);
+          font-size: var(--text-xs);
+        }
+        .form-error {
+          display: flex;
+          align-items: center;
+          gap: var(--space-1);
+          color: var(--danger);
+          font-size: var(--text-xs);
+          margin: 0;
+        }
+      `}</style>
+    </div>
   );
 }

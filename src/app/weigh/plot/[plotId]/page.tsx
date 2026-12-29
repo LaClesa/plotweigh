@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { MapPin, AlertTriangle, ArrowLeft, Check } from 'lucide-react';
 import PlotMap from '@/components/PlotMap';
 
 interface PlotDetail {
@@ -13,102 +13,6 @@ interface PlotDetail {
   polygon: { type: 'Polygon'; coordinates: number[][][] };
   farmer: { id: string; name: string; code: string };
 }
-
-const pageStyle: CSSProperties = {
-  minHeight: '100vh',
-  backgroundColor: '#F5F3EE',
-  color: '#1C1B19',
-  fontFamily: 'IBM Plex Sans, sans-serif',
-  padding: '32px 24px',
-  maxWidth: '720px',
-  margin: '0 auto',
-};
-
-const titleStyle: CSSProperties = {
-  fontSize: '28px',
-  fontWeight: 600,
-  margin: '0 0 4px',
-};
-
-const subtitleStyle: CSSProperties = {
-  fontSize: '14px',
-  color: '#6B6456',
-  margin: '0 0 24px',
-};
-
-const summaryStyle: CSSProperties = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '24px',
-  backgroundColor: '#FFFFFF',
-  border: '1px solid #C9C2B4',
-  borderRadius: '2px',
-  padding: '16px 20px',
-  marginBottom: '16px',
-};
-
-const summaryLabelStyle: CSSProperties = {
-  display: 'block',
-  fontSize: '11px',
-  fontWeight: 600,
-  color: '#6B6456',
-  textTransform: 'uppercase',
-  letterSpacing: '0.04em',
-};
-
-const summaryValueStyle: CSSProperties = {
-  display: 'block',
-  fontFamily: 'IBM Plex Mono, monospace',
-  fontSize: '16px',
-  marginTop: '2px',
-};
-
-const errorTextStyle: CSSProperties = {
-  color: '#8A3B12',
-  fontSize: '13px',
-  marginTop: '12px',
-};
-
-const linkStyle: CSSProperties = {
-  color: '#8A3B12',
-  textDecoration: 'underline',
-};
-
-const actionsRowStyle: CSSProperties = {
-  display: 'flex',
-  justifyContent: 'flex-end',
-  gap: '12px',
-  marginTop: '20px',
-};
-
-const primaryButtonStyle: CSSProperties = {
-  fontFamily: 'IBM Plex Sans, sans-serif',
-  fontSize: '15px',
-  fontWeight: 600,
-  padding: '12px 24px',
-  border: '1px solid #8A3B12',
-  borderRadius: '2px',
-  backgroundColor: '#8A3B12',
-  color: '#FFFFFF',
-  cursor: 'pointer',
-};
-
-const disabledPrimaryButtonStyle: CSSProperties = {
-  ...primaryButtonStyle,
-  opacity: 0.5,
-  cursor: 'not-allowed',
-};
-
-const secondaryButtonStyle: CSSProperties = {
-  fontFamily: 'IBM Plex Sans, sans-serif',
-  fontSize: '15px',
-  padding: '12px 24px',
-  border: '1px solid #C9C2B4',
-  borderRadius: '2px',
-  backgroundColor: '#FFFFFF',
-  color: '#1C1B19',
-  cursor: 'pointer',
-};
 
 export default function PlotCheckPage() {
   const params = useParams<{ plotId: string }>();
@@ -186,63 +90,110 @@ export default function PlotCheckPage() {
   }
 
   return (
-    <main style={pageStyle}>
-      <h1 style={titleStyle}>Confirm plot</h1>
-      <p style={subtitleStyle}>Check this is the right plot before saving the ticket.</p>
+    <div className="container-narrow stack-loose">
+      <div className="stack-tight">
+        <p className="kicker">Plot check</p>
+        <h1 className="page-title">Confirm plot</h1>
+        <p className="page-lede">Check this is the right plot before saving the ticket.</p>
+      </div>
 
       {!farmerId && (
-        <p style={errorTextStyle}>
-          No weighing details found for this session.{' '}
-          <Link href="/weigh" style={linkStyle}>
-            Start a new weighing
-          </Link>
-          .
+        <p className="form-error">
+          <AlertTriangle className="icon" aria-hidden="true" />
+          No weighing details found for this session. <Link href="/weigh">Start a new weighing</Link>.
         </p>
       )}
 
-      <div style={summaryStyle}>
-        <div>
-          <span style={summaryLabelStyle}>Farmer</span>
-          <span style={summaryValueStyle}>
-            {farmerName || '\u2014'} {farmerCode && `(${farmerCode})`}
-          </span>
-        </div>
-        <div>
-          <span style={summaryLabelStyle}>Weight</span>
-          <span style={summaryValueStyle}>{weightKg ? `${weightKg} kg` : '\u2014'}</span>
-        </div>
-        <div>
-          <span style={summaryLabelStyle}>Buyer</span>
-          <span style={summaryValueStyle}>{buyerName || '\u2014'}</span>
+      <div className="card">
+        <div className="summary-grid">
+          <div>
+            <span className="figure-label">Farmer</span>
+            <span className="summary-value">{farmerName || '\u2014'}</span>
+            {farmerCode && <span className="mono summary-code">{farmerCode}</span>}
+          </div>
+          <div>
+            <span className="figure-label">Weight</span>
+            <span className="figure">
+              {weightKg || '\u2014'}
+              <span className="figure-unit">kg</span>
+            </span>
+          </div>
+          <div>
+            <span className="figure-label">Buyer</span>
+            <span className="summary-value">{buyerName || '\u2014'}</span>
+          </div>
         </div>
       </div>
 
-      {loadError && <p style={errorTextStyle}>{loadError}</p>}
-      {!loadError && !plot && <p style={subtitleStyle}>Loading plot map...</p>}
+      <div className="card">
+        {loadError && (
+          <p className="form-error">
+            <AlertTriangle className="icon" aria-hidden="true" />
+            {loadError}
+          </p>
+        )}
+        {!loadError && !plot && (
+          <p className="page-lede">
+            <MapPin className="icon" aria-hidden="true" /> Loading plot map...
+          </p>
+        )}
+        {plot && (
+          <PlotMap polygon={plot.polygon} farmerName={plot.farmer.name} plotName={plot.name || plotNameParam} />
+        )}
+      </div>
 
-      {plot && (
-        <PlotMap
-          polygon={plot.polygon}
-          farmerName={plot.farmer.name}
-          plotName={plot.name || plotNameParam}
-        />
+      {submitError && (
+        <p className="form-error">
+          <AlertTriangle className="icon" aria-hidden="true" />
+          {submitError}
+        </p>
       )}
 
-      {submitError && <p style={errorTextStyle}>{submitError}</p>}
-
-      <div style={actionsRowStyle}>
-        <button type="button" onClick={handleBack} style={secondaryButtonStyle} disabled={submitting}>
+      <div className="cluster" style={{ justifyContent: 'flex-end' }}>
+        <button type="button" onClick={handleBack} className="secondary" disabled={submitting}>
+          <ArrowLeft className="icon" aria-hidden="true" />
           Back
         </button>
-        <button
-          type="button"
-          onClick={handleConfirm}
-          style={submitting || !plot ? disabledPrimaryButtonStyle : primaryButtonStyle}
-          disabled={submitting || !plot}
-        >
+        <button type="button" onClick={handleConfirm} disabled={submitting || !plot}>
+          <Check className="icon" aria-hidden="true" />
           {submitting ? 'Saving...' : 'Confirm weighing'}
         </button>
       </div>
-    </main>
+
+      <style jsx>{`
+        .summary-grid {
+          display: flex;
+          flex-wrap: wrap;
+          gap: var(--space-4);
+        }
+        .summary-grid > div {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+        .summary-value {
+          font-size: var(--text-md);
+        }
+        .summary-code {
+          color: var(--muted);
+          font-size: var(--text-xs);
+        }
+        .figure-unit {
+          font-family: var(--font-body);
+          font-size: var(--text-sm);
+          font-weight: 400;
+          color: var(--muted);
+          margin-left: 4px;
+        }
+        .form-error {
+          display: flex;
+          align-items: center;
+          gap: var(--space-1);
+          color: var(--danger);
+          font-size: var(--text-xs);
+          margin: 0 0 var(--space-2);
+        }
+      `}</style>
+    </div>
   );
 }

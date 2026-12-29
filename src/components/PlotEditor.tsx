@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { Plus, Undo2, Trash2, TriangleAlert, CircleCheck } from 'lucide-react';
 import type {
   Map as LeafletMap,
   Polygon as LeafletPolygon,
@@ -37,52 +37,6 @@ function latLngsFromPolygon(polygon: EditablePolygon): [number, number][] {
   const points = ring.slice(0, -1);
   return points.map(([lng, lat]) => [lat, lng] as [number, number]);
 }
-
-const toolbarStyle: CSSProperties = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: '8px',
-  padding: '8px 0',
-};
-
-const buttonStyle: CSSProperties = {
-  fontFamily: 'IBM Plex Sans, sans-serif',
-  fontSize: '13px',
-  padding: '6px 12px',
-  border: '1px solid #C9C2B4',
-  borderRadius: '2px',
-  backgroundColor: '#FFFFFF',
-  color: '#1C1B19',
-  cursor: 'pointer',
-};
-
-const activeButtonStyle: CSSProperties = {
-  ...buttonStyle,
-  backgroundColor: '#8A3B12',
-  color: '#FFFFFF',
-  borderColor: '#8A3B12',
-};
-
-const disabledButtonStyle: CSSProperties = {
-  ...buttonStyle,
-  opacity: 0.5,
-  cursor: 'not-allowed',
-};
-
-const statusStyle: CSSProperties = {
-  fontFamily: 'IBM Plex Mono, monospace',
-  fontSize: '12px',
-  color: '#6B6456',
-  marginLeft: 'auto',
-};
-
-const mapContainerStyle: CSSProperties = {
-  height: '420px',
-  width: '100%',
-  border: '1px solid #C9C2B4',
-  borderRadius: '2px',
-};
 
 export default function PlotEditor({ initialPolygon, onChange, className }: PlotEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -133,9 +87,9 @@ export default function PlotEditor({ initialPolygon, onChange, className }: Plot
     const points = pointsRef.current;
     if (points.length > 0) {
       polygonLayerRef.current = L.polygon(points, {
-        color: '#8A3B12',
+        color: 'var(--accent)',
         weight: 2,
-        fillColor: '#8A3B12',
+        fillColor: 'var(--accent)',
         fillOpacity: 0.15,
       }).addTo(map);
     }
@@ -145,7 +99,7 @@ export default function PlotEditor({ initialPolygon, onChange, className }: Plot
         draggable: true,
         icon: L.divIcon({
           className: 'plot-editor-vertex',
-          html: '<div style="width:10px;height:10px;background:#8A3B12;border:2px solid #FFFFFF;border-radius:50%;"></div>',
+          html: '<div style="width:10px;height:10px;background:var(--accent);border:2px solid var(--on-accent);border-radius:50%;"></div>',
           iconSize: [10, 10],
           iconAnchor: [5, 5],
         }),
@@ -236,37 +190,44 @@ export default function PlotEditor({ initialPolygon, onChange, className }: Plot
   }, [initialPolygon, redraw]);
 
   return (
-    <div className={className} style={{ fontFamily: 'IBM Plex Sans, sans-serif' }}>
-      <div style={toolbarStyle}>
+    <div className={className}>
+      <div className="toolbar">
         <button
           type="button"
           onClick={() => setAddMode((v) => !v)}
-          style={addMode ? activeButtonStyle : buttonStyle}
+          className={addMode ? undefined : 'secondary'}
         >
+          <Plus className="icon" aria-hidden="true" />
           {addMode ? 'Click map to add points' : 'Add point'}
         </button>
-        <button
-          type="button"
-          onClick={handleUndo}
-          disabled={pointCount === 0}
-          style={pointCount === 0 ? disabledButtonStyle : buttonStyle}
-        >
+        <button type="button" onClick={handleUndo} disabled={pointCount === 0} className="secondary">
+          <Undo2 className="icon" aria-hidden="true" />
           Undo last point
         </button>
-        <button
-          type="button"
-          onClick={handleClear}
-          disabled={pointCount === 0}
-          style={pointCount === 0 ? disabledButtonStyle : buttonStyle}
-        >
+        <button type="button" onClick={handleClear} disabled={pointCount === 0} className="secondary">
+          <Trash2 className="icon" aria-hidden="true" />
           Clear
         </button>
-        <span style={statusStyle}>
-          {pointCount} point{pointCount === 1 ? '' : 's'}
-          {pointCount > 0 && pointCount < 3 ? ' \u2014 need at least 3 to save' : ''}
+        <span style={{ marginLeft: 'auto' }}>
+          {pointCount === 0 ? (
+            <span className="text-muted" style={{ fontSize: 'var(--text-xs)' }}>
+              0 points
+            </span>
+          ) : pointCount < 3 ? (
+            <span className="pill pill-warning">
+              <TriangleAlert className="icon" aria-hidden="true" />
+              {pointCount} point{pointCount === 1 ? '' : 's'}
+              {' \u2014 need at least 3 to save'}
+            </span>
+          ) : (
+            <span className="pill pill-success">
+              <CircleCheck className="icon" aria-hidden="true" />
+              {pointCount} points
+            </span>
+          )}
         </span>
       </div>
-      <div ref={containerRef} style={mapContainerStyle} />
+      <div ref={containerRef} style={{ height: 420, width: '100%' }} />
     </div>
   );
 }
